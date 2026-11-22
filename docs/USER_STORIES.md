@@ -139,3 +139,7 @@ _Nothing recorded yet._
 | RTO-T116 | 2026-11-06 | chore | closed | Seed .publish-state.json baseline for /publish no-op guard | a1689e9 |
 | RTO-T117 | 2026-11-10 | chore | closed | Adopt the shared docs-site pipeline: turn on GitHub Pages | — |
 | RTO-T118 | 2026-11-17 | docs | closed | Update USER_STORIES.md | — |
+| RTO-T119 | 2026-11-22 | feature | open | Add the Hunker Down ability to Overwatch: using it skips the unit's next turn, registered like the mod's other abilities | — |
+| RTO-T120 | 2026-11-22 | feature | open | When Hunker Down ends, regenerate HP according to the unit's cover type (none/half/full) | — |
+| RTO-T121 | 2026-11-22 | feature | open | Apply a boosted Deflection buff while Hunker Down is active and remove it when it ends | — |
+| RTO-T122 | 2026-11-22 | docs | closed | 2026-11-22 morning | — |
