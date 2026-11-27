@@ -143,3 +143,15 @@ _Nothing recorded yet._
 | RTO-T120 | 2026-11-22 | feature | open | When Hunker Down ends, regenerate HP according to the unit's cover type (none/half/full) | — |
 | RTO-T121 | 2026-11-22 | feature | open | Apply a boosted Deflection buff while Hunker Down is active and remove it when it ends | — |
 | RTO-T122 | 2026-11-22 | docs | closed | 2026-11-22 morning | — |
+| RTO-T123 | 2026-11-24 | fix | wont-do | Hunt the whole repo for real bugs with no time limit and fix every confirmed one | portfolio reset: open-ended bughunt loop; real bugs get their own fix tickets |
+| RTO-T124 | 2026-11-27 | chore | open | Portfolio reset (MAT-T324): release charter (docs/RELEASE.md, one milestone), bible, and triage of every open ticket into epic>feature>task for: Mods.RogueTrader.Overwatch, Mods.RogueTrader.Brevity, Mods.RogueTrader.Shared, Mods.RogueTrader.TakeTurns, Mods.Cyberpunk2077.WebSlinger, Mods.Cyberpunk2077.ShootDodge | — |
+| RTO-T125 | 2026-11-27 | feature | open | Fix the two reported bugs in shipped abilities: sniper rifle activation and the Overwatch cone outline look | — |
+| RTO-T126 | 2026-11-27 | feature | open | Overwatch activates with a sniper rifle equipped, like every other ranged weapon | — |
+| RTO-T127 | 2026-11-27 | feature | open | Overwatch cone outline drawn with the same 3D-look lines as Reflex Shot circle | — |
+| RTO-T128 | 2026-11-27 | feature | open | The fifth ability: skip the next turn for boosted Deflection and HP regen by cover type | — |
+| RTO-T129 | 2026-11-27 | feature | open | The Hunker Down ability, its Deflection buff and its cover-based HP regen in game | — |
+| RTO-T130 | 2026-11-27 | feature | open | Hunker Down strings in all 8 UI languages and its rules in README, DESIGN and TESTING | — |
+| RTO-T131 | 2026-11-27 | feature | open | Bump to 7.0.0, update the page text and upload the file to Nexus mod 677 | — |
+| RTO-T132 | 2026-11-27 | feature | open | Version bump, changelog and the GitHub release that uploads 7.0.0 to Nexus | — |
+| RTO-T133 | 2026-11-27 | docs | open | Add Hunker Down ability and buff names and descriptions to all 8 mod/Localization/*.json files (enGB frFR deDE esES ruRU zhCN jaJP trTR) and document its rules in README.md, docs/DESIGN.md and a docs/TESTING.md section | — |
+| RTO-T134 | 2026-11-27 | chore | open | Bump Version to 7.0.0 in mod/OwlcatModificationManifest.json, rebuild dist/RogueTrader.Overwatch-7.0.0.zip, update README Status and docs/NEXUS_PAGE.md changelog (sniper fix, cone outline, Hunker Down), then cut GitHub release v7.0.0 with the zip so publish.yml uploads it to Nexus mod 677; confirm the file is live | — |
