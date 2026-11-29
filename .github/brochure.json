@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "name": "Rogue Trader Overwatch",
+  "kind": "mod",
+  "tagline": "Hold the line. Every gun in Rogue Trader can now cover ground.",
+  "summary": "An Owlcat-format mod for Warhammer 40,000: Rogue Trader that gives every ranged weapon Reflex Shot, Overwatch and Suppression, plus Hustle for the whole party, built on the overwatch engine Owlcat shipped in the game but never gave to players.",
+  "pitchTitle": "The overwatch the game was built for",
+  "pitch": [
+    "Rogue Trader's engine already knows how to react when a unit moves through a watched area. Owlcat built it and never put a button on it. Overwatch puts three on every gun: pick a direction and shoot the first enemy that moves, drag a cone across a doorway and catch whoever walks into it, or pin one enemy so every step off its square draws fire.",
+    "Every shot is your weapon's real attack with its real hit chance, so Ballistic Skill, cover, range and talents all still count. Overwatch's and Suppression's shots are true attacks of opportunity, so the talents and traits that boost those apply. Taking damage breaks a unit's concentration and ends its watch at once.",
+    "It cuts both ways. Enemies holding a pistol, rifle or heavy weapon use the same abilities: they overwatch when they have finished moving with nothing to shoot, and suppress when every target they can see is in full cover. Your carefully planned advance now has to respect their lines of fire too."
+  ],
+  "audience": [
+    { "title": "Tactics fans", "text": "Players who miss XCOM-style overwatch and want ranged characters to control space instead of only trading shots." },
+    { "title": "Gunline builds", "text": "Pistol, rifle and heavy-weapon characters get something useful to do on a turn with no clean target." },
+    { "title": "Players wanting a sharper fight", "text": "Enemies use the same abilities, so open ground and long walks across a watched corridor carry real risk." }
+  ],
+  "featuresTitle": "What every gun gets",
+  "features": [
+    { "title": "Reflex Shot", "text": "Pick the direction you expect them from. Until your next turn, take one shot at the first enemy that moves or acts within weapon range, scaled by how far you had to swing, at 33% of the weapon's damage." },
+    { "title": "Overwatch with a drag-sized cone", "text": "Aim close for a short, wide cone (3 cells, 90°) or far for a long, narrow one (up to weapon range, 20°). Up to two shots at enemies that move, are pushed or act inside it." },
+    { "title": "Suppression", "text": "Pin one enemy. Every time it leaves its square, by walking, charging, jumping or being pushed, it takes a ranged attack of opportunity, and its own ranged attacks lose a quarter of their hit chance." },
+    { "title": "Hustle", "text": "Free of AP and MP, once per battle on your first turn: move up to the distance of the farthest party member, so whoever starts a fight far from the group can catch up." },
+    { "title": "Clear aiming feedback", "text": "While you aim, thin outlines trace the area's tile edges (yellow for Reflex Shot, blue for Overwatch) and every enemy inside shows the game's own hit-chance gauge." },
+    { "title": "Enemies fight back the same way", "text": "Armed enemies overwatch, take Reflex Shots and suppress you, and they do not route around your circles and cones: they walk into them and get caught." },
+    { "title": "Weapon-aware", "text": "Buttons grey out without a gun or with no rounds chambered and light up again on a weapon-set swap. Heavy weapons pay 1 more AP for Overwatch and Suppression." },
+    { "title": "Save-safe and multiplayer-synced", "text": "An Overwatch buff keeps its remaining shots across save and load, and Suppression's triggers are throttled by simulation tick so host and client stay in step." },
+    { "title": "All eight UI languages", "text": "Ability and buff text in English, French, German, Spanish, Russian, Simplified Chinese, Japanese and Turkish, following the game's own language setting." }
+  ],
+  "stepsTitle": "In the fight",
+  "steps": [
+    { "title": "Find the buttons", "text": "Every party member gets the abilities on their ability bar from the start. Pets never do." },
+    { "title": "Aim the area", "text": "Pick Reflex Shot's direction or drag Overwatch's cone with the cursor; outlines and hit-chance gauges show exactly what you cover." },
+    { "title": "End the turn", "text": "Each ability costs 1 AP (Heavy weapons 2 for Overwatch and Suppression) and ends your turn." },
+    { "title": "Let them move", "text": "Enemies that step into your watch, or off their pinned square, take the shot before your next turn." }
+  ],
+  "screenshots": [
+    { "src": "assets/20261029174711_1.jpg", "caption": "Aiming Overwatch: the blue outline traces the cone and every enemy inside shows its hit chance.", "alt": "Rogue Trader battle with a blue tile-edge outline marking an Overwatch cone across a cultist-held room" },
+    { "src": "assets/20261029174836_1.jpg", "caption": "Suppression pins one enemy: leaving its square draws a ranged attack of opportunity.", "alt": "Rogue Trader battle with the Suppression ability tooltip open" },
+    { "src": "assets/20261026194345_1.jpg", "caption": "Argenta holds Overwatch, waiting for the Blue Horror to move.", "alt": "Argenta standing in Overwatch with an enemy daemon ahead of her" },
+    { "src": "assets/20261029174849_1.jpg", "caption": "Suppressing fire: the held firing pose and tracer lines show who is pinned.", "alt": "Red tracer lines from a suppressing character toward a pinned enemy" }
+  ],
+  "stack": ["C#", "Harmony", "Owlcat modification", ".NET Framework 4.8", "Warhammer 40,000: Rogue Trader"],
+  "ecosystem": {
+    "text": "Overwatch is one of MindAttic's Rogue Trader mods. It builds on Rogue Trader Shared, which finds the game, references its assemblies, packages the release zip and enforces the Owlcat-format loader rules that keep its blueprints loading.",
+    "related": [
+      { "name": "Mods.RogueTrader.Shared", "text": "The shared build kit every Rogue Trader mod imports" },
+      { "name": "Mods.RogueTrader.Brevity", "text": "The game's dialogue, about 65% shorter" }
+    ]
+  },
+  "status": {
+    "stage": "Released",
+    "headline": "On Nexus Mods; 7.0.0 in the works",
+    "text": "Reflex Shot, Overwatch, Suppression and Hustle are built, translated and used by enemy AI, and the mod is on Nexus Mods. The next release fixes two reported issues (sniper rifle activation and the cone outline's look), adds Hunker Down as a fifth ability, and ships as 7.0.0 after an in-game test pass.",
+    "milestone": "Overwatch 7.0.0 on Nexus, with all five abilities working on every ranged weapon, sniper rifles included."
+  },
+  "callToAction": "Put your guns on watch",
+  "links": [
+    { "label": "Download on Nexus Mods", "url": "https://www.nexusmods.com/warhammer40kroguetrader/mods/677" }
+  ]
+}
