@@ -34,6 +34,13 @@ edges (yellow for Reflex Shot, blue for Overwatch) and every enemy inside shows 
 
 The full rules and how each maps onto the engine: [docs/DESIGN.md](DESIGN.md).
 
+## Scope
+
+[SPEC.md](SPEC.md) is the complete product, built and unbuilt, with every story and its ticket: five abilities
+(Reflex Shot, Overwatch, Suppression, Hustle and Hunker Down). [RELEASE.md](RELEASE.md) is the current finish line
+(MS-55, Overwatch 7.0.0 on Nexus), which completes it. This page still describes Reflex Shot before its RTO-T111
+redesign and omits Hustle; RTO-T133 brings it up to date.
+
 ## Languages
 
 Ability and buff names and descriptions are translated into all 8 of the game's official UI

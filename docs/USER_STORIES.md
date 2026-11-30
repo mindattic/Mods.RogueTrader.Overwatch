@@ -144,7 +144,7 @@ _Nothing recorded yet._
 | RTO-T121 | 2026-11-22 | feature | open | Apply a boosted Deflection buff while Hunker Down is active and remove it when it ends | — |
 | RTO-T122 | 2026-11-22 | docs | closed | 2026-11-22 morning | — |
 | RTO-T123 | 2026-11-24 | fix | wont-do | Hunt the whole repo for real bugs with no time limit and fix every confirmed one | portfolio reset: open-ended bughunt loop; real bugs get their own fix tickets |
-| RTO-T124 | 2026-11-27 | chore | open | Portfolio reset (MAT-T324): release charter (docs/RELEASE.md, one milestone), bible, and triage of every open ticket into epic>feature>task for: Mods.RogueTrader.Overwatch, Mods.RogueTrader.Brevity, Mods.RogueTrader.Shared, Mods.RogueTrader.TakeTurns, Mods.Cyberpunk2077.WebSlinger, Mods.Cyberpunk2077.ShootDodge | — |
+| RTO-T124 | 2026-11-27 | chore | closed | Portfolio reset (MAT-T324): release charter (docs/RELEASE.md, one milestone), bible, and triage of every open ticket into epic>feature>task for: Mods.RogueTrader.Overwatch, Mods.RogueTrader.Brevity, Mods.RogueTrader.Shared, Mods.RogueTrader.TakeTurns, Mods.Cyberpunk2077.WebSlinger, Mods.Cyberpunk2077.ShootDodge | 9a925c2 4b59922 d164d7d 6922686 8c60346 f12064a |
 | RTO-T125 | 2026-11-27 | feature | open | Fix the two reported bugs in shipped abilities: sniper rifle activation and the Overwatch cone outline look | — |
 | RTO-T126 | 2026-11-27 | feature | open | Overwatch activates with a sniper rifle equipped, like every other ranged weapon | — |
 | RTO-T127 | 2026-11-27 | feature | open | Overwatch cone outline drawn with the same 3D-look lines as Reflex Shot circle | — |
@@ -153,5 +153,23 @@ _Nothing recorded yet._
 | RTO-T130 | 2026-11-27 | feature | open | Hunker Down strings in all 8 UI languages and its rules in README, DESIGN and TESTING | — |
 | RTO-T131 | 2026-11-27 | feature | open | Bump to 7.0.0, update the page text and upload the file to Nexus mod 677 | — |
 | RTO-T132 | 2026-11-27 | feature | open | Version bump, changelog and the GitHub release that uploads 7.0.0 to Nexus | — |
-| RTO-T133 | 2026-11-27 | docs | open | Add Hunker Down ability and buff names and descriptions to all 8 mod/Localization/*.json files (enGB frFR deDE esES ruRU zhCN jaJP trTR) and document its rules in README.md, docs/DESIGN.md and a docs/TESTING.md section | — |
-| RTO-T134 | 2026-11-27 | chore | open | Bump Version to 7.0.0 in mod/OwlcatModificationManifest.json, rebuild dist/RogueTrader.Overwatch-7.0.0.zip, update README Status and docs/NEXUS_PAGE.md changelog (sniper fix, cone outline, Hunker Down), then cut GitHub release v7.0.0 with the zip so publish.yml uploads it to Nexus mod 677; confirm the file is live | — |
+| RTO-T133 | 2026-11-27 | docs | open | Add Hunker Down ability and buff names and descriptions to all 8 mod/Localization/*.json files (enGB frFR deDE esES ruRU zhCN jaJP trTR); document its rules in docs/DESIGN.md and a docs/TESTING.md section; bring docs/overview.md up to date (five abilities including Hustle, Reflex Shot as redesigned in RTO-T111) | — |
+| RTO-T134 | 2026-11-27 | chore | open | Bump Version to 7.0.0 in mod/OwlcatModificationManifest.json, rebuild dist/RogueTrader.Overwatch-7.0.0.zip, update docs/overview.md Status and docs/NEXUS_PAGE.md changelog (sniper fix, cone outline, Hunker Down), then cut GitHub release v7.0.0 with the zip so publish.yml uploads it to Nexus mod 677; confirm the file is live | — |
+| RTO-T135 | 2026-11-27 | feature | wont-do | MS-55 check #2 (exists) fails: 7.0.0 file live on https://www.nexusmods.com/warhammer40kroguetrader/mods/677 | portfolio reset: covered by the milestone's own tasks; the check passes when they are done (steward does not re-propose a declined check ticket) |
+| RTO-T136 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | 3184f57 |
+| RTO-T137 | 2026-11-29 | fix | open | assets/Header.png (the Nexus header) is a MechWarrior 5 banner, not Rogue Trader art; replace it | — |
+| RTO-T138 | 2026-11-29 | chore | closed | README.md becomes the standard short pointer to the repo's MindAttic docs wiki page; its full content moves to docs/overview.md, the wiki front page (MAT-T355) | — |
+| RTO-T139 | 2026-11-30 | feature | closed | Reflex Shot, Overwatch, Suppression and Hustle, shipped and played in game (6.0.0) | built: MAT-T360 consolidation; src/RogueTrader.Overwatch |
+| RTO-T140 | 2026-11-30 | feature | closed | Ends the turn and fires one real shot at a random enemy in range and line of sight, 33% damage, 1 AP | built: MAT-T360 consolidation; ReflexShot.cs (RTO-T111, 897233d) |
+| RTO-T141 | 2026-11-30 | feature | closed | A cursor-sized cone, up to 2 shots at enemies that move or act in it, snap-shot penalty and Overwatched debuff, shots are attacks of opportunity | built: MAT-T360 consolidation; OverwatchCone.cs |
+| RTO-T142 | 2026-11-30 | feature | closed | Pin one enemy: an attack of opportunity whenever it leaves its square, its own ranged hit chance x0.75, AI that knows it is pinned, cosmetic fire | built: MAT-T360 consolidation; Suppression.cs |
+| RTO-T143 | 2026-11-30 | feature | closed | A once-per-battle free move as far as the farthest party member | built: MAT-T360 consolidation; Hustle.cs (e039ba0) |
+| RTO-T144 | 2026-11-30 | feature | closed | Heavy weapons cost +1 AP, damage breaks concentration, ammo gating, one reaction budget per round, 50% outlines | built: MAT-T360 consolidation; Abilities.cs, DamageInterrupt.cs, AbilityOutline.cs |
+| RTO-T145 | 2026-11-30 | feature | closed | Party action-bar placement and enemy AI that uses the abilities | built: MAT-T360 consolidation; ActionBar.cs, EnemyAi.cs |
+| RTO-T146 | 2026-11-30 | feature | closed | Every party member gets the buttons, greyed without a gun, removed buttons stay removed | built: MAT-T360 consolidation; ActionBar.cs |
+| RTO-T147 | 2026-11-30 | feature | closed | Enemies with pistols, rifles or heavy weapons overwatch and suppress on their own | built: MAT-T360 consolidation; EnemyAi.cs |
+| RTO-T148 | 2026-11-30 | feature | closed | Eight UI languages, a Unity-free Owlcat package, multiplayer sync and Nexus publishing | built: MAT-T360 consolidation; mod/, publish.yml |
+| RTO-T149 | 2026-11-30 | feature | closed | Every ability and buff string in enGB, frFR, deDE, esES, ruRU, zhCN, jaJP, trTR | built: MAT-T360 consolidation; mod/Localization |
+| RTO-T150 | 2026-11-30 | feature | closed | dotnet build installs the mod and writes the dist zip; Bundles survives Vortex | built: MAT-T360 consolidation; RTO-T3, dad9a6e |
+| RTO-T151 | 2026-11-30 | feature | closed | Every decision runs on simulation ticks so host and client agree | built: MAT-T360 consolidation; 05fe06e |
+| RTO-T152 | 2026-11-30 | feature | closed | A GitHub release uploads the zip to Nexus mod 677 | built: MAT-T360 consolidation; publish.yml, nexus.json |

@@ -32,12 +32,13 @@ and Hustle, for heroes and enemies alike, built on the engine's own overwatch me
 |---|---|---|---|
 | 900 | RTO-T125 Ability fixes | The two reported bugs in shipped abilities | RTO-T126 Sniper rifle activation (990), RTO-T127 Cone outline look (980) |
 | 800 | RTO-T128 Hunker Down | The fifth ability: skip a turn, Deflection buff, HP regen by cover | RTO-T129 Hunker Down ability (890), RTO-T130 Hunker Down text and docs (880) |
-| 700 | RTO-T131 Nexus 7.0.0 release | Version bump, page text, upload | RTO-T132 Release 7.0.0 (790) |
+| 700 | RTO-T131 Nexus 7.0.0 release | Version bump, header art, page text, upload | RTO-T132 Release 7.0.0 (790) |
+
+The complete product, built and unbuilt, is in [SPEC.md](SPEC.md); this milestone finishes it.
 
 ## 5. Out of scope (not before this milestone)
-- Further abilities or reworks of the existing four — the mod is feature-complete after Hunker Down.
-- Open-ended "exhaustive bughunt" passes — real bugs found in play get their own fix ticket.
-- Multiplayer-specific features beyond keeping existing abilities in sync.
+Permanent rejections (abilities beyond the five, bughunt passes, multiplayer-specific features, rebalancing) are on
+SPEC.md's **Never in the product** list. Nothing is deferred: MS-55 is the finished product.
 
 ## 6. Current verified state
 - Reflex Shot, Overwatch, Suppression and Hustle are implemented (`src/RogueTrader.Overwatch/*.cs`, RTO-T109,
@@ -49,3 +50,5 @@ and Hustle, for heroes and enemies alike, built on the engine's own overwatch me
 ## 7. Decision record
 - 2026-11-27 — charter drafted from README/DESIGN/NEXUS_PAGE/tickets; Legion vote: Approve, 9/9, Plurality quorum, no dissent.
 - Triage: 7 open → done 0, duplicate 0, wont-do 1 (RTO-T123 bughunt), kept 6 (RTO-T106, T107, T110 story with T119/T120/T121); 2 new tasks (RTO-T133 Hunker Down localization, RTO-T134 bump and release 7.0.0).
+- 2026-11-30 — MAT-T360 consolidation: 17 open → done 0, superseded 0, wont-do 0, kept 17 (RTO-T137 header art
+  joined the release); spec: built 39, active 9, next milestones 0 stories (MS-55 is the finished product).
