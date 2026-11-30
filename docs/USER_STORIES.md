@@ -145,7 +145,7 @@ _Nothing recorded yet._
 | RTO-T122 | 2026-11-22 | docs | closed | 2026-11-22 morning | — |
 | RTO-T123 | 2026-11-24 | fix | wont-do | Hunt the whole repo for real bugs with no time limit and fix every confirmed one | portfolio reset: open-ended bughunt loop; real bugs get their own fix tickets |
 | RTO-T124 | 2026-11-27 | chore | closed | Portfolio reset (MAT-T324): release charter (docs/RELEASE.md, one milestone), bible, and triage of every open ticket into epic>feature>task for: Mods.RogueTrader.Overwatch, Mods.RogueTrader.Brevity, Mods.RogueTrader.Shared, Mods.RogueTrader.TakeTurns, Mods.Cyberpunk2077.WebSlinger, Mods.Cyberpunk2077.ShootDodge | 9a925c2 4b59922 d164d7d 6922686 8c60346 f12064a |
-| RTO-T125 | 2026-11-27 | feature | open | Fix the two reported bugs in shipped abilities: sniper rifle activation and the Overwatch cone outline look | — |
+| RTO-T125 | 2026-11-27 | feature | open | The shipped abilities work with every ranged weapon and look consistent: sniper rifles trigger Overwatch, and its cone outline matches Reflex Shot's circle | — |
 | RTO-T126 | 2026-11-27 | feature | open | Overwatch activates with a sniper rifle equipped, like every other ranged weapon | — |
 | RTO-T127 | 2026-11-27 | feature | open | Overwatch cone outline drawn with the same 3D-look lines as Reflex Shot circle | — |
 | RTO-T128 | 2026-11-27 | feature | open | The fifth ability: skip the next turn for boosted Deflection and HP regen by cover type | — |

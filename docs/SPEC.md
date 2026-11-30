@@ -10,6 +10,8 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+In `docs/ECOSYSTEM.md` (the workspace's source), this repo is a product in the Mods family, a Rogue Trader mod whose common build code comes from Mods.RogueTrader.Shared.
+
 An Owlcat-format mod for Warhammer 40,000: Rogue Trader that gives every gun a way to hold ground: Reflex Shot,
 Overwatch, Suppression, Hustle and Hunker Down, for heroes and enemies alike, built on the overwatch engine Owlcat
 shipped but never exposed. It is for Rogue Trader players who want XCOM-style reaction fire. The finished product is
@@ -156,7 +158,7 @@ The four shipped abilities and the rules they share.
 - **S3.4.2 Nexus IDs** — RTO-T115 — built
 - **S3.4.3 Publish-state baseline** — RTO-T116 — built
 
-### E4. Ability fixes — RTO-T125 — MS-55
+### E4. Abilities behave as described — RTO-T125 — MS-55
 #### F4.1 Sniper rifle activation — RTO-T126 — MS-55
 - **T4.1.1 Overwatch with a sniper rifle** — RTO-T106 — MS-55
   Acceptance: Given a sniper rifle equipped, then Overwatch is enabled and fires like any other ranged weapon.
@@ -192,6 +194,7 @@ The four shipped abilities and the rules they share.
 - Every player-facing string in all 8 locales (RTO-LAW-5). Never references a `ShadowDeleted` blueprint (RTO-LAW-2).
 
 ## 6. Interfaces and dependencies
+- **Platform (per `docs/ECOSYSTEM.md`):** common code: Mods.RogueTrader.Shared (the 7.0.0 release, RTO-T134, requires its v1.0.0 tag, RTS-T19); shipping: the GitHub release that uploads to Nexus; the plan: MindAttic.Tickets.
 - **Mods.RogueTrader.Shared**: props, targets, `ModLog`, `Sprites`; the build checks Bundles, settings sections and
   string enums.
 - **Game**: `Code.dll` overwatch engine, blueprints from `WhRtModificationTemplate.tar`, Harmony patches.
@@ -206,3 +209,4 @@ The four shipped abilities and the rules they share.
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from overview, BIBLE, DESIGN, RELEASE, the code and the ticket history; built work filed as epics RTO-T139, T145, T148; RTO-T137 (header art) added to the release; RTO-T133/T134 now target docs/overview.md | MAT-T388 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 5 renamed (RTO-T106, T107, T110, T137, T125; the "Ability fixes" epic reworded as the outcome "Abilities behave as described"), 0 buckets dissolved, 6 requires added (1 cross-repo: RTO-T134 after RTS-T19), 0 platform re-points | MAT-T474 |
