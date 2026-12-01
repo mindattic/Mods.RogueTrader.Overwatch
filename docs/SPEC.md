@@ -209,4 +209,4 @@ The four shipped abilities and the rules they share.
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from overview, BIBLE, DESIGN, RELEASE, the code and the ticket history; built work filed as epics RTO-T139, T145, T148; RTO-T137 (header art) added to the release; RTO-T133/T134 now target docs/overview.md | MAT-T388 |
-| 2026-11-30 | MAT-T462 source-to-sea pass: 5 renamed (RTO-T106, T107, T110, T137, T125; the "Ability fixes" epic reworded as the outcome "Abilities behave as described"), 0 buckets dissolved, 6 requires added (1 cross-repo: RTO-T134 after RTS-T19), 0 platform re-points | MAT-T474 |
+| 2026-11-30 | MAT-T462 single-source pass: 5 renamed (RTO-T106, T107, T110, T137, T125; the "Ability fixes" epic reworded as the outcome "Abilities behave as described"), 0 buckets dissolved, 6 requires added (1 cross-repo: RTO-T134 after RTS-T19), 0 platform re-points | MAT-T474 |
