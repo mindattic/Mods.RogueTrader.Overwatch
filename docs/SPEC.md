@@ -158,13 +158,23 @@ The four shipped abilities and the rules they share.
 - **S3.4.2 Nexus IDs** — RTO-T115 — built
 - **S3.4.3 Publish-state baseline** — RTO-T116 — built
 
+**Build-up comb (MAT-T484).** Built: RTO-T155 (icons load from PNG at ApplyContent, under F3.2, eaeb1cf); built
+membranes RTO-T153 (the mod entry, joining E1, E2 and E3, R17) and RTO-T154 (the per-frame visuals driver joining F1.2
+and F1.3). Debt: RTO-T156 (party grant out of the entry), T157 (shared rules apart from cone and party patches), T158
+(one ability GUID registry), T159 (the pinned-AI rule beside Suppression, requires T158), T160 (Suppression owns its
+hit-chance cut), T161 (Shared ModLog everywhere), T162 (one line-material helper). Fixes found by reading: RTO-T163
+(Hustle once per first turn), T164 (seven translations behind enGB), T165 (Overwatch window on game time), T166
+(Reflex Shot picks a valid target). RTO-T13, T56, T80 seated under F1.2; T65, T84 under F1.3.
+
 ### E4. Abilities behave as described — RTO-T125 — MS-55
 #### F4.1 Sniper rifle activation — RTO-T126 — MS-55
 - **T4.1.1 Overwatch with a sniper rifle** — RTO-T106 — MS-55
   Acceptance: Given a sniper rifle equipped, then Overwatch is enabled and fires like any other ranged weapon.
 #### F4.2 Cone outline look — RTO-T127 — MS-55
 - **T4.2.1 3D-look cone lines** — RTO-T107 — MS-55
-  Acceptance: Then the Overwatch cone outline uses the same 3D-look lines as Reflex Shot's circle.
+  Acceptance: Then the Overwatch cone outline uses the same 3D-look lines as Reflex Shot's circle. (The reference is
+  gone since RTO-T111; the owner restates the look, noted on the ticket.)
+- **Membrane** — RTO-T167: a sniper-armed Overwatch draws its cone with the restated outline.
 
 ### E5. Hunker Down — RTO-T128 — MS-55
 #### F5.1 Hunker Down ability — RTO-T129 — MS-55
@@ -178,14 +188,17 @@ The four shipped abilities and the rules they share.
   returns to normal.
 #### F5.2 Hunker Down text and docs — RTO-T130 — MS-55
 - **T5.2.1 Strings and docs** — RTO-T133 — MS-55: all 8 locales, DESIGN and TESTING sections, and
-  `docs/overview.md` brought up to date (five abilities, Reflex Shot as redesigned in RTO-T111).
+  `docs/overview.md` brought up to date (five abilities, Reflex Shot as redesigned in RTO-T111). Requires RTO-T164
+  and RTO-T121.
+- **Membrane** — RTO-T168: every Hunker Down string the player sees matches what the ability does.
 
 ### E6. Nexus 7.0.0 release (polish and release) — RTO-T131 — MS-55
 #### F6.1 Release 7.0.0 — RTO-T132 — MS-55
 - **T6.1.1 Page header art** — RTO-T137 — MS-55: `assets/Header.png` replaced with Rogue Trader art.
 - **T6.1.2 Bump and release 7.0.0** — RTO-T134 — MS-55
   Acceptance: Given the 7.0.0 build, when the owner runs `docs/TESTING.md` in game (all five abilities, sniper rifle,
-  save and load), then it passes and the 7.0.0 file is live on Nexus mod 677.
+  save and load), then it passes and the 7.0.0 file is live on Nexus mod 677. Requires the membranes RTO-T167, T168.
+- **Membrane** — RTO-T169: the live Nexus page shows the Rogue Trader header and serves the 7.0.0 file.
 
 ## 5. Non-functional requirements
 - Platform: Warhammer 40,000: Rogue Trader on Windows (Steam), Owlcat mod loader; installs by hand or with Vortex.
@@ -210,3 +223,4 @@ The four shipped abilities and the rules they share.
 |---|---|---|
 | 2026-11-30 | Specification written from overview, BIBLE, DESIGN, RELEASE, the code and the ticket history; built work filed as epics RTO-T139, T145, T148; RTO-T137 (header art) added to the release; RTO-T133/T134 now target docs/overview.md | MAT-T388 |
 | 2026-11-30 | MAT-T462 single-source pass: 5 renamed (RTO-T106, T107, T110, T137, T125; the "Ability fixes" epic reworded as the outcome "Abilities behave as described"), 0 buckets dissolved, 6 requires added (1 cross-repo: RTO-T134 after RTS-T19), 0 platform re-points | MAT-T474 |
+| 2026-12-01 | Build-up plan phase: comb 14 of 16 to 16 of 16 by reading (plus blueprints, localization and manifests seated, R69); built RTO-T153 to T155; debt T156 to T162; fixes T163 to T166; membranes T167 to T169 | MAT-T484 |
