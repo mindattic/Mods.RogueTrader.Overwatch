@@ -16,6 +16,7 @@ using Kingmaker.Controllers.Combat;
 using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.Abilities.Components.CasterCheckers;
+using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Parts;
 using Kingmaker.Utility;
 
@@ -38,6 +39,12 @@ internal static class Abilities
     public static bool IsOurs(BlueprintAbility blueprint) => blueprint != null && Array.IndexOf(All, blueprint.AssetGuid) >= 0;
 
     public static bool IsOurs(AbilityData ability) => IsOurs(ability?.Blueprint);
+
+    // Scoped to Overwatch alone (not Reflex Shot/Suppression), for RTO-T177's sniper-rifle diagnostic below:
+    // narrower than IsOurs so the diagnostic log doesn't spam every ability bar press.
+    public static bool IsOverwatch(BlueprintAbility blueprint) => blueprint != null && blueprint.AssetGuid == Overwatch;
+
+    public static bool IsOverwatch(AbilityData ability) => IsOverwatch(ability?.Blueprint);
 
     // The first ranged weapon in the active set: main hand, off hand, then extra limbs. GetFirstWeapon would
     // return a melee main hand even when the off hand holds a pistol.
@@ -102,6 +109,9 @@ internal static class Abilities_AttackOfOpportunity
         __state = null;
         try
         {
+            // RTO-T177 diagnostic: whether a queued Overwatch shot even reaches TryTriggerAttack at all.
+            if (Abilities.IsOverwatch(__instance.Ability) && __instance.Owner is BaseUnitEntity diagnosedShooter)
+                PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: PartOverwatch.TryTriggerAttack reached for {diagnosedShooter.CharacterName}, CanMakeAttackOfOpportunity={Abilities.CanMakeAttackOfOpportunity(diagnosedShooter)}");
             if (!Abilities.IsOurs(__instance.Ability) || __instance.Owner is not BaseUnitEntity shooter)
                 return true;
             if (!Abilities.CanMakeAttackOfOpportunity(shooter))
@@ -132,6 +142,8 @@ internal static class Abilities_AttackOfOpportunity
     {
         try
         {
+            if (Abilities.IsOverwatch(__instance.Ability))
+                PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: PartOverwatch.TryTriggerAttack finished, __runOriginal={__runOriginal}");
             if (__state != null)
                 TriggerField(__instance) = __state;
             if (__runOriginal && Abilities.IsOurs(__instance.Ability) && __instance.Owner is BaseUnitEntity shooter)
@@ -245,14 +257,21 @@ internal static class Abilities_FixEmptyLimbWeaponCheck
 
     private static bool Prefix(AbilityCasterHasWeaponWithRangeType __instance, MechanicEntity caster, ref bool __result)
     {
+        bool diagnose = Abilities.IsOverwatch(__instance.OwnerBlueprint as BlueprintAbility);
         if (__instance.OnlyMainHand || !Abilities.IsOurs(__instance.OwnerBlueprint as BlueprintAbility))
+        {
+            if (diagnose)
+                PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: AbilityCasterHasWeaponWithRangeType skipped (OnlyMainHand={__instance.OnlyMainHand}), falling through to the engine's own check");
             return true;
+        }
         try
         {
             var body = caster.GetBodyOptional();
             if (body == null)
             {
                 __result = false;
+                if (diagnose)
+                    PFLog.Mods.Log("RogueTrader.Overwatch: diagnostic: AbilityCasterHasWeaponWithRangeType result=False (caster has no Body)");
                 return false;
             }
             bool flag = (body.PrimaryHand.HasWeapon && (Suitable(__instance, body.PrimaryHand.Weapon) || HasBurstAbility(body.PrimaryHand.Weapon)))
@@ -264,6 +283,8 @@ internal static class Abilities_FixEmptyLimbWeaponCheck
                 flag = flag || (__instance.RangeType.IsSuitableWeapon(limb.Weapon) && (!__instance.MustHaveBurst || limb.Weapon.GetWeaponStats().ResultRateOfFire > 1)) || HasBurstAbility(limb.Weapon);
             }
             __result = flag;
+            if (diagnose)
+                PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: AbilityCasterHasWeaponWithRangeType result={flag} for {(caster as BaseUnitEntity)?.CharacterName}, RangeType={__instance.RangeType}, MustHaveBurst={__instance.MustHaveBurst}, mainHandWeapon={body.PrimaryHand.MaybeWeapon?.Blueprint.AssetGuid ?? "none"}");
             return false;
         }
         catch (Exception ex)
@@ -289,6 +310,8 @@ internal static class Abilities_RequireAmmoToCast
         try
         {
             __result = Abilities.HasAmmo(caster);
+            if (Abilities.IsOverwatch(__instance.OwnerBlueprint as BlueprintAbility))
+                PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: AbilityCasterMainWeaponHasAmmo result={__result} for {(caster as BaseUnitEntity)?.CharacterName}");
             return false;
         }
         catch (Exception ex)
@@ -309,6 +332,9 @@ internal static class Abilities_ShootWithRangedWeapon
     {
         try
         {
+            // RTO-T177 diagnostic: whether a click on Overwatch even reaches AbilityEffectOverwatch.Apply at all.
+            if (Abilities.IsOverwatch(context?.Ability))
+                PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: AbilityEffectOverwatch.Apply reached for {(context.MaybeCaster as BaseUnitEntity)?.CharacterName}");
             if (!Abilities.IsOurs(context?.Ability) || context.MaybeCaster is not BaseUnitEntity caster)
                 return;
             var part = caster.GetOptional<PartOverwatch>();
@@ -320,6 +346,51 @@ internal static class Abilities_ShootWithRangedWeapon
         catch (Exception ex)
         {
             PFLog.Mods.Exception(ex, "RogueTrader.Overwatch: choosing the ranged weapon");
+        }
+    }
+}
+
+// RTO-T177 diagnostic (sniper-rifle Overwatch won't activate, RTO-T175): whether a click on Overwatch even
+// reaches UnitUseAbility.OnStart, the command that drives the cast through to AbilityEffectOverwatch.Apply. If
+// this never logs for a sniper-wielding caster, the ability was blocked before the command even started (greyed
+// button / IsAvailable false), not mid-cast.
+[HarmonyPatch(typeof(UnitUseAbility), "OnStart")]
+internal static class Abilities_DiagnoseUseAbilityStart
+{
+    private static void Postfix(UnitUseAbility __instance)
+    {
+        try
+        {
+            if (Abilities.IsOverwatch(__instance.Ability))
+                PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: UnitUseAbility.OnStart reached for {(__instance.Ability.Caster as BaseUnitEntity)?.CharacterName}, weapon={__instance.Ability.Weapon?.Blueprint.AssetGuid ?? "none"}");
+        }
+        catch (Exception ex)
+        {
+            PFLog.Mods.Exception(ex, "RogueTrader.Overwatch: diagnostic (UnitUseAbility.OnStart)");
+        }
+    }
+}
+
+// RTO-T177 diagnostic: AbilityData.IsAvailable (what greys/ungreys the action-bar button) is an all-or-nothing
+// bool; GetUnavailabilityReasons() is the same computation broken into named reasons, so logging it for Overwatch
+// shows exactly which check is failing when a sniper-rifle caster can't activate it. Scoped to Overwatch alone so
+// this doesn't fire every frame the UI re-checks every other ability's availability.
+[HarmonyPatch(typeof(AbilityData), nameof(AbilityData.GetUnavailabilityReasons), new Type[0])]
+internal static class Abilities_DiagnoseUnavailability
+{
+    private static void Postfix(AbilityData __instance, ref IEnumerable<AbilityData.UnavailabilityReasonType> __result)
+    {
+        try
+        {
+            if (!Abilities.IsOverwatch(__instance))
+                return;
+            var reasons = __result?.ToList() ?? new List<AbilityData.UnavailabilityReasonType>();
+            PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: Overwatch_Ability unavailability reasons for {(__instance.Caster as BaseUnitEntity)?.CharacterName} = [{string.Join(", ", reasons)}]");
+            __result = reasons;
+        }
+        catch (Exception ex)
+        {
+            PFLog.Mods.Exception(ex, "RogueTrader.Overwatch: diagnostic (unavailability reasons)");
         }
     }
 }
