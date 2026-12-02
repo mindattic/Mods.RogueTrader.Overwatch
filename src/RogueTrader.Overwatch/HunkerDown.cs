@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using Kingmaker;
 using Kingmaker.Controllers.Combat;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UnitLogic.Abilities;
@@ -30,12 +31,25 @@ internal static class HunkerDown
     public static bool IsEligible(MechanicEntity caster) =>
         caster is BaseUnitEntity unit && !UsedThisBattle.Contains(unit.UniqueId);
 
-    public static void MarkUsed(BaseUnitEntity unit) => UsedThisBattle.Add(unit.UniqueId);
+    // Units whose next own turn is skipped (RTO-T172): set on cast, consumed at that unit's next turn start,
+    // cleared with UsedThisBattle on joining or leaving combat so a stale mark never eats a later battle's turn.
+    public static readonly HashSet<string> SkipNextTurn = new();
 
-    public static void Reset(BaseUnitEntity unit) => UsedThisBattle.Remove(unit.UniqueId);
+    public static void MarkUsed(BaseUnitEntity unit)
+    {
+        UsedThisBattle.Add(unit.UniqueId);
+        SkipNextTurn.Add(unit.UniqueId);
+    }
+
+    public static void Reset(BaseUnitEntity unit)
+    {
+        UsedThisBattle.Remove(unit.UniqueId);
+        SkipNextTurn.Remove(unit.UniqueId);
+    }
 }
 
-// The blueprint's AbilityEffectRunAction carries no actions of its own; casting it is what spends the once-per-battle use.
+// The blueprint's AbilityEffectRunAction carries no actions of its own; casting it is what spends the once-per-battle
+// use and marks the caster's next turn to be skipped.
 [HarmonyPatch(typeof(AbilityEffectRunAction), nameof(AbilityEffectRunAction.Apply))]
 internal static class HunkerDown_MarkUsedOnCast
 {
@@ -49,6 +63,36 @@ internal static class HunkerDown_MarkUsedOnCast
         catch (Exception ex)
         {
             ModLog.Exception(ex, "marking Hunker Down used");
+        }
+    }
+}
+
+// Skips the caster's next turn (RTO-T172). TurnController.StartUnitTurnInternal -> PrepareUnitForNewTurn calls
+// PrepareForNewTurn once at the start of a unit's own turn (not for interrupt turns, and the join-combat calls
+// happen while another unit holds the turn, so the CurrentUnit check filters those out). RequestEndTurn only
+// sets TurnDataPart.EndTurnRequested; TurnController.Tick sees it and runs EndUnitTurn with the end requested,
+// which interrupts any command the unit started meanwhile - the same path AutoEndTurnController and a
+// helpless unit's missed turn take, so the turn ends cleanly without re-entering the turn controller here.
+[HarmonyPatch(typeof(PartUnitCombatState), nameof(PartUnitCombatState.PrepareForNewTurn))]
+internal static class HunkerDown_SkipNextTurn
+{
+    private static void Postfix(PartUnitCombatState __instance, bool isTurnBased, bool isInterruptTurn)
+    {
+        try
+        {
+            if (!isTurnBased || isInterruptTurn || __instance.Owner is not BaseUnitEntity unit)
+                return;
+            if (!HunkerDown.SkipNextTurn.Contains(unit.UniqueId))
+                return;
+            var turnController = Game.Instance?.TurnController;
+            if (turnController == null || !turnController.TurnBasedModeActive || turnController.CurrentUnit != unit)
+                return;
+            HunkerDown.SkipNextTurn.Remove(unit.UniqueId);
+            turnController.RequestEndTurn();
+        }
+        catch (Exception ex)
+        {
+            ModLog.Exception(ex, "skipping the turn after Hunker Down");
         }
     }
 }
