@@ -1,9 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using Kingmaker;
 using Kingmaker.Controllers.Combat;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Pathfinding;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules.Damage;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Parts;
+using Kingmaker.View.Covers;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
@@ -35,16 +42,90 @@ internal static class HunkerDown
     // cleared with UsedThisBattle on joining or leaving combat so a stale mark never eats a later battle's turn.
     public static readonly HashSet<string> SkipNextTurn = new();
 
+    // Units still hunkered (RTO-T120): set on cast, broken by any real damage (no heal), and ended with the
+    // cover heal at the start of the first own turn after the skipped one.
+    public static readonly HashSet<string> Hunkered = new();
+
+    // Operative is the engine's "Adept" career path (AdeptCareerPath, display name "Operative").
+    public const string OperativeCareerPathGuid = "1529e5a0e7844bf3bb8d0cc0501264d4";
+
     public static void MarkUsed(BaseUnitEntity unit)
     {
         UsedThisBattle.Add(unit.UniqueId);
         SkipNextTurn.Add(unit.UniqueId);
+        Hunkered.Add(unit.UniqueId);
     }
 
     public static void Reset(BaseUnitEntity unit)
     {
         UsedThisBattle.Remove(unit.UniqueId);
         SkipNextTurn.Remove(unit.UniqueId);
+        Hunkered.Remove(unit.UniqueId);
+    }
+
+    // The best cover on any of the unit's four sides (non-directional: the hunkering unit braces against the
+    // whole field). LosCalculations.GetCoverType ranks Half above Full, so this walks the sides itself.
+    public static LosCalculations.CoverType CoverAt(BaseUnitEntity unit)
+    {
+        var node = (CustomGridNodeBase)unit.CurrentUnwalkableNode;
+        if (node == null)
+            return LosCalculations.CoverType.None;
+        var best = LosCalculations.CoverType.None;
+        for (int direction = 0; direction < 4; direction++)
+        {
+            var cover = (LosCalculations.CoverType)LosCalculations.GetCellCoverStatus(node, direction);
+            if (cover == LosCalculations.CoverType.Full)
+                return cover;
+            if (cover == LosCalculations.CoverType.Half)
+                best = cover;
+        }
+        return best;
+    }
+
+    public static bool IsOperative(BaseUnitEntity unit) =>
+        unit.GetProgressionOptional()?.AllCareerPaths
+            .Any(p => p.Rank > 0 && p.Blueprint?.AssetGuid == OperativeCareerPathGuid) == true;
+
+    // Percent of max HP regained by cover: none 0, half 15, full 30; an Operative 25 and 45.
+    public static int HealPercent(LosCalculations.CoverType cover, bool operative) => cover switch
+    {
+        LosCalculations.CoverType.Half => operative ? 25 : 15,
+        LosCalculations.CoverType.Full => operative ? 45 : 30,
+        _ => 0,
+    };
+
+    // Ends the hunker on the unit's return and regenerates HP by its current cover, through the game's own heal
+    // rule so the combat log and floating text show it.
+    public static void EndWithHeal(BaseUnitEntity unit)
+    {
+        if (!Hunkered.Remove(unit.UniqueId) || unit.LifeState.IsDead)
+            return;
+        var health = unit.GetHealthOptional();
+        if (health == null)
+            return;
+        int percent = HealPercent(CoverAt(unit), IsOperative(unit));
+        int amount = health.MaxHitPoints * percent / 100;
+        if (amount > 0 && health.Damage > 0)
+            Rulebook.Trigger(new RuleHealDamage(unit, unit, amount));
+    }
+}
+
+// Any real damage taken while hunkered breaks the state at once: the cover heal never resolves (RTO-T120).
+[HarmonyPatch(typeof(RuleDealDamage), nameof(RuleDealDamage.OnTrigger))]
+internal static class HunkerDown_BreakOnDamage
+{
+    private static void Postfix(RuleDealDamage __instance)
+    {
+        try
+        {
+            if (__instance.IsFake || __instance.Result <= 0 || __instance.Target is not BaseUnitEntity victim)
+                return;
+            HunkerDown.Hunkered.Remove(victim.UniqueId);
+        }
+        catch (Exception ex)
+        {
+            ModLog.Exception(ex, "breaking Hunker Down on damage");
+        }
     }
 }
 
@@ -82,13 +163,16 @@ internal static class HunkerDown_SkipNextTurn
         {
             if (!isTurnBased || isInterruptTurn || __instance.Owner is not BaseUnitEntity unit)
                 return;
-            if (!HunkerDown.SkipNextTurn.Contains(unit.UniqueId))
+            if (!HunkerDown.SkipNextTurn.Contains(unit.UniqueId) && !HunkerDown.Hunkered.Contains(unit.UniqueId))
                 return;
             var turnController = Game.Instance?.TurnController;
             if (turnController == null || !turnController.TurnBasedModeActive || turnController.CurrentUnit != unit)
                 return;
-            HunkerDown.SkipNextTurn.Remove(unit.UniqueId);
-            turnController.RequestEndTurn();
+            // The skipped turn first; the turn after it is the return, where the cover heal resolves (RTO-T120).
+            if (HunkerDown.SkipNextTurn.Remove(unit.UniqueId))
+                turnController.RequestEndTurn();
+            else
+                HunkerDown.EndWithHeal(unit);
         }
         catch (Exception ex)
         {
