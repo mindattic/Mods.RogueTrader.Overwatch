@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using Kingmaker;
+using Kingmaker.Blueprints;
 using Kingmaker.Controllers.Combat;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Pathfinding;
 using Kingmaker.RuleSystem;
@@ -49,18 +51,46 @@ internal static class HunkerDown
     // Operative is the engine's "Adept" career path (AdeptCareerPath, display name "Operative").
     public const string OperativeCareerPathGuid = "1529e5a0e7844bf3bb8d0cc0501264d4";
 
+    // +10 Deflection while hunkered (RTO-T121): HunkerDown_Buff's WarhammerArmorBonus, added on cast and removed
+    // whenever the hunker ends (return with the heal, damage, joining or leaving combat).
+    public const string BuffGuid = "40db50c287f94e919f4c4c4e05776624";
+
+    public static BlueprintBuff Buff => ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(BuffGuid);
+
+    public static void AddBuff(BaseUnitEntity unit)
+    {
+        var blueprint = Buff;
+        if (blueprint != null && unit.Buffs.GetBuff(blueprint) == null)
+            unit.Buffs.Add(blueprint, unit);
+    }
+
+    public static void RemoveBuff(BaseUnitEntity unit)
+    {
+        var blueprint = Buff;
+        if (blueprint != null)
+            unit.Buffs.GetBuff(blueprint)?.Remove();
+    }
+
+    // Ends the hunkered state without a heal (damage taken, or the battle reset).
+    public static void Break(BaseUnitEntity unit)
+    {
+        Hunkered.Remove(unit.UniqueId);
+        RemoveBuff(unit);
+    }
+
     public static void MarkUsed(BaseUnitEntity unit)
     {
         UsedThisBattle.Add(unit.UniqueId);
         SkipNextTurn.Add(unit.UniqueId);
         Hunkered.Add(unit.UniqueId);
+        AddBuff(unit);
     }
 
     public static void Reset(BaseUnitEntity unit)
     {
         UsedThisBattle.Remove(unit.UniqueId);
         SkipNextTurn.Remove(unit.UniqueId);
-        Hunkered.Remove(unit.UniqueId);
+        Break(unit);
     }
 
     // The best cover on any of the unit's four sides (non-directional: the hunkering unit braces against the
@@ -98,6 +128,7 @@ internal static class HunkerDown
     // rule so the combat log and floating text show it.
     public static void EndWithHeal(BaseUnitEntity unit)
     {
+        RemoveBuff(unit);
         if (!Hunkered.Remove(unit.UniqueId) || unit.LifeState.IsDead)
             return;
         var health = unit.GetHealthOptional();
@@ -120,7 +151,8 @@ internal static class HunkerDown_BreakOnDamage
         {
             if (__instance.IsFake || __instance.Result <= 0 || __instance.Target is not BaseUnitEntity victim)
                 return;
-            HunkerDown.Hunkered.Remove(victim.UniqueId);
+            if (HunkerDown.Hunkered.Contains(victim.UniqueId))
+                HunkerDown.Break(victim);
         }
         catch (Exception ex)
         {
@@ -164,7 +196,11 @@ internal static class HunkerDown_SkipNextTurn
             if (!isTurnBased || isInterruptTurn || __instance.Owner is not BaseUnitEntity unit)
                 return;
             if (!HunkerDown.SkipNextTurn.Contains(unit.UniqueId) && !HunkerDown.Hunkered.Contains(unit.UniqueId))
+            {
+                // A Deflection buff with no hunker behind it (the sets are in memory, the buff is saved) is stale.
+                HunkerDown.RemoveBuff(unit);
                 return;
+            }
             var turnController = Game.Instance?.TurnController;
             if (turnController == null || !turnController.TurnBasedModeActive || turnController.CurrentUnit != unit)
                 return;
