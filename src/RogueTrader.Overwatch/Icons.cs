@@ -22,6 +22,7 @@ internal static class Icons
         ["Suppression"] = "5db3949e7bf544bcb10cc3a2d51eb9ea",
         ["Suppressed"] = "c6af42a8c37040a49f86559e80959c5f",
         ["Hustle"] = "fb73730b0fdb4689939fed3edd2af32a",
+        ["HunkerDown"] = "daa402237ef34ecbbe67ef1d6f518d97",
     };
 
     private static readonly AccessTools.FieldRef<BlueprintMechanicEntityFact, Sprite> IconField =

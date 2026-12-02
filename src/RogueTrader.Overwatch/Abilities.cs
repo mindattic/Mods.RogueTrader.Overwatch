@@ -32,8 +32,8 @@ internal static class Abilities
 
     // Every ability this mod puts on the party's own ability bar (ActionBar.cs), including ones kept out of
     // All/IsOurs because they don't share All's weapon/ammo/AP-cost rules (Hustle: free of AP, never taxed a
-    // Heavy-weapon surcharge).
-    public static readonly string[] BarPlaced = { ReflexShot, Overwatch, Suppression, Hustle.AbilityGuid };
+    // Heavy-weapon surcharge; Hunker Down: a flat 1 AP whatever the weapon).
+    public static readonly string[] BarPlaced = { ReflexShot, Overwatch, Suppression, Hustle.AbilityGuid, HunkerDown.AbilityGuid };
 
     public static bool IsOurs(BlueprintAbility blueprint) => blueprint != null && Array.IndexOf(All, blueprint.AssetGuid) >= 0;
 

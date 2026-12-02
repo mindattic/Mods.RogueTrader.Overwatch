@@ -41,6 +41,12 @@
     },
     "af6396d4-53ed-4c38-8db5-9a6e38ab9aa7": {
       "Text": "Free, costs no Action or Movement Points. Usable only on this character's own first turn of a battle, once per battle. Move up to the distance to whichever other party member is currently farthest away, so you're never penalized for starting a fight far from the group."
+    },
+    "f74610c5-2ce9-4341-b0ca-6aed673b6cc9": {
+      "Text": "Hunker Down"
+    },
+    "c2528d53-a728-4ed6-a7fc-92dacc981b1a": {
+      "Text": "Costs 1 Action Point and ends this character's turn. Usable once per battle. Dig in behind whatever cover is at hand and skip your next turn to recover: Deflection rises while you're hunkered down, and when it ends you regain HP according to your cover (none, half or full)."
     }
   }
 }
