@@ -110,7 +110,8 @@ matter, Reflex Shot is the free-for-all alternative.
 - **Firing (`ReflexShot.cs`):** a postfix on `AbilityEffectRunAction.Apply`, scoped to Reflex Shot's own
   ability, does the whole thing. `ReflexShot.RandomTargetFor` picks uniformly among every current enemy
   within the active ranged weapon's range (`Abilities.RangedWeapon`/`RangedAttack`) and line of sight
-  (`caster.InRangeInCells`, `caster.HasLOS`), using the engine's own seeded random
+  (`caster.InRangeInCells`, `caster.HasLOS`) that the attack itself can target (`CanTarget`, checked before
+  the draw so a failed pick never spends the turn for nothing, RTO-T166), using the engine's own seeded random
   (`PFStatefulRandom.Mechanics`, the same source the stock `ContextRandomTargetWithinCellsFromCaster-
   PositionEvaluator` uses) rather than `UnityEngine.Random`: unlike this mod's purely cosmetic random
   picks (Suppression's near-miss direction, RTO-T105), this pick decides real damage and must stay in

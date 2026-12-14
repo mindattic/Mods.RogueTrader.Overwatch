@@ -41,11 +41,14 @@ internal static class ReflexShot
     // Every other current enemy within the weapon's range and line of sight. The seeded random
     // (PFStatefulRandom.Mechanics, the same source the engine's own ContextRandomTargetWithinCellsFromCaster-
     // PositionEvaluator uses), not UnityEngine.Random: this pick decides real damage, so it must stay in sync
-    // between multiplayer peers, unlike the mod's purely cosmetic random picks (RTO-T105).
-    public static BaseUnitEntity RandomTargetFor(BaseUnitEntity caster, int range) =>
+    // between multiplayer peers, unlike the mod's purely cosmetic random picks (RTO-T105). Only enemies the
+    // attack can actually target are in the draw (RTO-T166): picking first and checking after spent the AP and
+    // the turn with no shot whenever the pick failed, even with another valid enemy in range.
+    public static BaseUnitEntity RandomTargetFor(BaseUnitEntity caster, AbilityData attack) =>
         Game.Instance.State.AllBaseAwakeUnits
             .Where(u => u != caster && caster.IsEnemy(u) && !u.LifeState.IsDeadOrUnconscious
-                        && caster.InRangeInCells(u, range) && caster.HasLOS(u))
+                        && caster.InRangeInCells(u, attack.RangeCells) && caster.HasLOS(u)
+                        && attack.CanTarget(u, out _))
             .ToList()
             .Random(PFStatefulRandom.Mechanics);
 
@@ -57,8 +60,8 @@ internal static class ReflexShot
         var attack = Abilities.RangedAttack(caster);
         if (attack == null)
             return;
-        var target = RandomTargetFor(caster, attack.RangeCells);
-        if (target == null || !attack.CanTarget(target, out _))
+        var target = RandomTargetFor(caster, attack);
+        if (target == null)
             return;
         var shot = attack.Clone(isPreview: false);
         if (reflexShot?.Fact != null)
