@@ -35,7 +35,8 @@
     <Copy SourceFiles="@(ModFile)" DestinationFiles="@(ModFile->'$(ModInstallDir)\%(RecursiveDir)%(Filename)%(Extension)')" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModInstallDir)\Assemblies" />
     <Copy SourceFiles="@(IconFile)" DestinationFolder="$(ModInstallDir)\Icons" />
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\..\tools\Enable-Mod.ps1&quot; -GameDataDir &quot;$(GameDataDir)&quot; -Name $(ModFolderName)" />
+    <!-- RTO-T185: -p:SkipEnableMod=true (the nightly build, MAT-T719) leaves the game's enabled-mods list alone. -->
+    <Exec Condition="'$(SkipEnableMod)' != 'true'" Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\..\tools\Enable-Mod.ps1&quot; -GameDataDir &quot;$(GameDataDir)&quot; -Name $(ModFolderName)" />
     <Message Importance="high" Text="Installed to $(ModInstallDir)" />
     <!-- Proof the install really landed: the installed DLL's write time, so it's obvious in the build output
          whether the running game (once restarted) will pick up this build or a stale one. -->
