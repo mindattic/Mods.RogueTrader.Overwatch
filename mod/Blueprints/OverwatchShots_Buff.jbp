@@ -4,8 +4,24 @@
     "$type": "618a7e0d54149064ab3ffa5d9057362c, BlueprintBuff",
     "PrototypeLink": "",
     "m_Overrides": [],
-    "Components": [],
-    "Comment": "Overwatch shots left: its rank is the shot count, so it survives save and load. Added and removed by the engine through AbilityEffectOverwatch.ApplyingBuffs.",
+    "Components": [
+      {
+        "$type": "0966a95df3bfa574e855a652cc54afa2, AbilityEffectOverwatch",
+        "name": "$AbilityEffectOverwatch$5b8e2d7f41c64a0f9d3c7be6018fa2d4",
+        "m_Flags": 0,
+        "PrototypeLink": {
+          "guid": "",
+          "name": ""
+        },
+        "m_Overrides": [],
+        "m_AbilityOnTrigger": null,
+        "UseFirstWeaponAbility": true,
+        "TargetRestrictions": {
+          "Property": null
+        }
+      }
+    ],
+    "Comment": "The active Overwatch: its rank is the shots left, so it survives save and load. Added by the mod's assembly on cast (C#: OverwatchCone_Start); its AbilityEffectOverwatch owns the zone, and losing the buff ends the overwatch.",
     "m_DisplayName": {
       "m_Key": "7562fc25-f9d9-4f88-86b0-7537272e7b86",
       "m_OwnerString": "e5ce47452a6d47d78e88178f4ee7bba5",

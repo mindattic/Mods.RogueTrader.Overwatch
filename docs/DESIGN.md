@@ -24,7 +24,7 @@
   RTO-T50, RTO-T85, RTO-T94):** taking a shot in the spur of the moment because the chance presented
   itself, exactly what a melee threat's free swing already is when something leaves its reach. Fired with
   a `Clone(false)` of the real trigger ability flagged `IsAttackOfOpportunity = true` (Overwatch's own
-  seam, `Abilities_AttackOfOpportunity` on `PartOverwatch.TryTriggerAttack`; Suppression flags its own
+  seam, `OverwatchCone_ChooseShots` on `PartOverwatch.TryTriggerAttack`; Suppression flags its own
   clone directly, since it doesn't run through `PartOverwatch`), so talents and traits that key off that
   flag (`CheckIfAttackOfOpportunityGetter`, `AttackOfOpportunityModifier`) apply to both. Reflex Shot
   carried this flag and drew from the same reaction budget through RTO-T94–T110; since RTO-T111 it's a
@@ -72,7 +72,7 @@
 - Overwatch ends when the overwatcher starts its next turn, acts, or combat ends
   (`OverwatchController`).
 - **Damage interrupts (RTO-T67):** any real damage (`RuleDealDamage`, not fake previews, result > 0)
-  stops the victim's active Overwatch (`PartOverwatch.Stop`) and removes every Suppressed buff it cast
+  stops the victim's active Overwatch (`OverwatchCone.Stop`, which removes its buff) and removes every Suppressed buff it cast
   (`DamageInterrupt.cs`). Reflex Shot fires at once on cast (RTO-T111) and has no armed window left to
   interrupt.
 - In-game checks for every rule here are in [TESTING.md](TESTING.md).
@@ -161,7 +161,8 @@ matter, Reflex Shot is the free-for-all alternative.
   Reflex Shot with 1 AP.
 - Enemies that move or act in the cone draw shots until the shots run out or the next turn starts.
 - The shots left are the rank of an "Overwatch" buff on the shooter (`OverwatchShots_Buff`), which
-  the engine adds and removes with the overwatch (`AbilityEffectOverwatch.ApplyingBuffs`). The
+  is the overwatch itself: the mod adds it on cast (`OverwatchCone_Start`), and the engine spends a rank
+  per shot and ends the zone with it (RTO-T186, see "The engine's overwatch"). The
   rank shows the player the count and is saved with the game. The re-shot positions aren't saved:
   after a reload, every enemy in the cone counts as not yet shot.
 - **Follow-up shot (RTO-T83):** when a shot fires and another is left, it's fired at once at the
@@ -175,8 +176,10 @@ matter, Reflex Shot is the free-for-all alternative.
   after it has moved at least 2 cells since its last shot (`MinReshotDistance`, grid distance).
 - **Acting in place:** an enemy not yet shot that acts in the cone draws a shot (the engine's own
   trigger); an already-shot enemy acting without moving never draws another one.
-- The rules live in a prefix and postfix on `PartOverwatch.TryTriggerAttack` (the cast uses
-  `MultipleTargetOverwatch` + `HitManyTimes` so the engine never stops or skips on its own).
+- The rules live in a prefix and postfix on `PartOverwatch.TryTriggerAttack` (`OverwatchCone_ChooseShots`),
+  which clears the engine's own list of units already shot so it never skips one on its own. Since the
+  2026-12-11 game update the engine refuses a shot at an enemy the weapon can't target; such a shot isn't
+  spent, and a follow-up passes that enemy over for the next-closest.
 - **Snap-shot penalty (RTO-T54):** on top of the weapon's normal range falloff, a shot from the cone
   gets an extra hit-chance penalty that grows with how far the cone was aimed: -1 at the minimum reach
   (3 cells), linearly down to -15 at the weapon's full range (`OverwatchDebuff.PenaltyFor`,
@@ -189,16 +192,13 @@ matter, Reflex Shot is the free-for-all alternative.
   time because the last shot stops the overwatch before its roll, and so the overwatcher's other attacks
   (e.g. a melee attack of opportunity) never pick it up.
 - **Attack of opportunity (RTO-T85, RTO-T94):** an Overwatch shot is a prepared attack of opportunity
-  (see "Shared rules" above). For the duration of each shot,
-  `Abilities_AttackOfOpportunity` swaps the part's trigger ability (`PartOverwatch.m_AbilityOnTrigger`,
-  shared by both abilities) for a `Clone(false)` flagged `IsAttackOfOpportunity = true`, and its postfix
-  puts the original back, so feats and traits that key off that flag (`CheckIfAttackOfOpportunityGetter`,
-  `AttackOfOpportunityModifier`) apply, the same as Suppression's attack (RTO-T50). The same patch gates
-  the shot on the shared per-round reaction budget first, high priority so `OverwatchCone_ChooseShots`
-  never reaches its own shots-left bookkeeping for a shooter with no reaction left. The follow-up shot
-  goes through the same prefix and gets it too (and the earlier shot's reaction has already been spent by
-  the time it's chosen, so a capped unit's follow-up is the one actually likely to be denied). The
-  snap-shot penalty above is unchanged.
+  (see "Shared rules" above). Each shot fires its own
+  `Clone(false)` of the weapon's attack flagged `IsAttackOfOpportunity = true`
+  (`OverwatchCone_ChooseShots.Shot`, returned to the engine by the `GetAbilityOnTrigger` postfix), so feats
+  and traits that key off that flag (`CheckIfAttackOfOpportunityGetter`, `AttackOfOpportunityModifier`)
+  apply, the same as Suppression's attack (RTO-T50). The same prefix checks the shared per-round reaction
+  budget first (RTO-T94): a shooter with no reaction left ends its overwatch. A reaction is spent only for a
+  shot the engine really queued, told by the rank it spent.
 - **Overwatched debuff (RTO-T54):** every enemy currently standing in an active Overwatch cone carries
   a visible `Overwatched_Buff`, whose rank is the penalty (percent) that cone's shots carry; a postfix
   on `OverwatchController.Tick` adds, updates and removes it live as enemies cross in or out, or when
@@ -322,19 +322,28 @@ points left, or the after-move pick.
 
 ## The engine's overwatch (Code.dll)
 
-- `AbilityEffectOverwatch` (TypeId `0966a95df3bfa574e855a652cc54afa2`) on an ability creates a
-  `PartOverwatch` on the caster with a zone from the ability's attack pattern
-  (`GetOverwatchArea` → `GetPatternSettings().GetOrientedPattern(ability, casterNode, targetNode)`).
-  Fields: `Mode` (`Overwatch`, `SuppressionFire`, `MultipleTargetOverwatch`), `HitsPerTarget`
-  (`HitOnce`, `HitManyTimes`), `UseFirstWeaponAbility` (fire the weapon's first ability) or
-  `m_AbilityOnTrigger`, and `ApplyingBuffs` (buffs on the caster while it's active).
-- `PartOverwatch.TryTriggerAttack` runs a `UnitOverwatchAttack` command and, in `Overwatch` mode
-  only, stops after the shot. `SuppressionFire` and `MultipleTargetOverwatch` behave the same in
-  code. `HitOnce` remembers units already shot.
+Redesigned by the game update of 2026-12-11 (RTO-T186); this is the new shape.
+
+- `AbilityEffectOverwatch` (TypeId `0966a95df3bfa574e855a652cc54afa2`) is a component of a **buff**, not of
+  the ability. When the buff lands it reads the cast from the buff's context
+  (`MechanicsContext.SourceAbilityContext`), spawns the area effect named by the ability's
+  `AbilityAoEPatternFromAreaEffect` (TypeId `a722781a5eab77d4481ab44bd7f21244`), shaped by the cast's own
+  pattern (`AbilityExecutionContext.Pattern`), and registers itself with the unit's `PartOverwatch`. Without
+  that component or with an empty pattern the buff removes itself and logs an error. Fields:
+  `UseFirstWeaponAbility` or `m_AbilityOnTrigger`, and `TargetRestrictions`.
+- The buff's rank is the stored shots. The buff ends, and the zone with it, when its owner starts a turn,
+  starts a move or (on its own turn) any other command, is forced out of its cell, falls unconscious, or
+  combat ends.
+- `PartOverwatch` keeps only the zone (`Zone`, `OverwatchArea`, `Contains`) and `TryTriggerAttack`, which
+  shoots each unit once, checks `CanRun` and `CanTarget`, spends a rank and queues a `UnitOverwatchAttack`.
 - `OverwatchController` collects triggers from `HandleEntityPositionChanged` (every position update,
-  many per move) and `HandleUnitCommandDidAct` (abilities whose `UsingInOverwatchArea` is
-  `WillCauseAttack`; every ability declares it), and stops a unit's overwatch when it starts its
-  turn or runs any other command.
+  many per move) and `HandleUnitCommandDidStart` (abilities whose `UsingInOverwatchArea` is
+  `WillCauseAttack`; every ability declares it).
+- **How the mod uses it:** `Overwatch_Ability` has an empty `AbilityEffectRunAction` (a postfix adds the buff),
+  its cone delivery, and `AbilityAoEPatternFromAreaEffect` pointing at `Overwatch_Area`. The delivery comes
+  first, so `GetPatternSettings` returns its cone and the cursor resize shapes both the preview and the zone;
+  keep that order. `OverwatchShots_Buff` carries `AbilityEffectOverwatch`. `Overwatch_Area` has no components,
+  so it does nothing to units and the AI doesn't count it as a dangerous area.
 - Unused content shipped in the game: `Weapons/Abilities/Overwatch_BasicAbility`
   (`1d271e9472c142ecaa86103caa940010`, 2 AP, live but referenced by nothing, no strings or icon)
   with cone `OverwatchCone_AttackTemplate` (`8fbb90e7352a4aab843d913ac5ddc00a`, radius 8, 30°). A
@@ -381,7 +390,7 @@ and removes `Overwatch_Feature` from anyone an earlier build gave it to.
   instead; Overwatch's cone cap and Suppression's target range follow it.
 - **Which gun fires:** `Abilities.RangedWeapon` picks the first ranged weapon in the active set (main hand,
   off hand, extra limbs). `UseFirstWeaponAbility` would take `GetFirstWeapon`, the melee main hand when a
-  sword and pistol are held, so a postfix on `AbilityEffectOverwatch.Apply` restarts the overwatch on the
+  sword and pistol are held, so a postfix on `AbilityEffectOverwatch.GetAbilityOnTrigger` returns the
   ranged weapon's attack; Suppression's real and cosmetic shots use it too.
 
 **Cast delivery (Overwatch).** `WarhammerAbilityAttackDelivery`'s pattern delivery applies the ability's

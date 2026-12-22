@@ -1,0 +1,59 @@
+{
+  "AssetId": "c4d1f0a27b0e4c5f9a3e6d18b2f7509c",
+  "Data": {
+    "$type": "4e19ee98b71c98b40ba235cfa715b760, BlueprintAbilityAreaEffect",
+    "PrototypeLink": "",
+    "m_Overrides": [],
+    "Components": [],
+    "Comment": "The zone an active Overwatch spawns. It does nothing itself: the engine's PartOverwatch reads which cells it covers, always the cone locked at cast (Overwatch_Ability's own pattern), so m_Pattern here is only a placeholder.",
+    "m_DisplayName": {
+      "m_Key": "f19fd306-a89b-4cac-ac04-909140672dc9",
+      "m_OwnerString": "b5855687981e4ba9a7dfc8c4af03229f",
+      "m_OwnerPropertyPath": "m_DisplayName",
+      "m_JsonPath": "",
+      "Shared": null
+    },
+    "m_Description": {
+      "m_Key": "0b6da7d3-83c9-4576-8768-2708508ed113",
+      "m_OwnerString": "b5855687981e4ba9a7dfc8c4af03229f",
+      "m_OwnerPropertyPath": "m_Description",
+      "m_JsonPath": "",
+      "Shared": null
+    },
+    "m_Icon": {
+      "guid": "5ba5e28fa18f4e447837a5060d9ff07d",
+      "fileid": 21300000
+    },
+    "m_AllowNonContextActions": false,
+    "TargetType": "Enemy",
+    "AffectEnemies": true,
+    "AggroEnemies": false,
+    "AffectDead": false,
+    "m_AreaEffectRestrictions": "None",
+    "IsAllArea": false,
+    "OnlyInCombat": true,
+    "SavePersistentArea": false,
+    "IsStrategistAbility": false,
+    "NeedsTooltip": false,
+    "m_BlueprintBuffForTooltip": null,
+    "m_Pattern": {
+      "m_Type": "Cone",
+      "m_Blueprint": null,
+      "m_Radius": 8,
+      "m_Angle": 30
+    },
+    "StretchPatternToAbilityRange": false,
+    "ClipPatternToAbilityRange": false,
+    "IgnoreLosWhenSpread": false,
+    "IgnorePreviewLos": false,
+    "IgnoreLevelDifferenceWhenSpread": false,
+    "ScrollCameraToAreaEffectWhenEnded": false,
+    "HighlightOnCasterHover": false,
+    "MarkUnitsInsideOnCasterHover": false,
+    "m_FXSettings": null,
+    "m_AreaEffectGroups": []
+  },
+  "Meta": {
+    "ShadowDeleted": false
+  }
+}

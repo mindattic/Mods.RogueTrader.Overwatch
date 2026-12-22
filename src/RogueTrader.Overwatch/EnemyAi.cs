@@ -184,7 +184,7 @@ internal static class EnemyAi_OverwatchThreats
     }
 
     private static bool IsOurs(BaseUnitEntity overwatcher) =>
-        overwatcher.GetOptional<PartOverwatch>() is { IsStopped: false } part && Abilities.IsOurs(part.Ability);
+        OverwatchCone.IsActive(overwatcher.GetOptional<PartOverwatch>());
 }
 
 [HarmonyPatch(typeof(DecisionContext), nameof(DecisionContext.IsUsableAbility))]

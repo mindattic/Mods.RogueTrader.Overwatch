@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using Kingmaker;
 using Kingmaker.EntitySystem.Entities;
@@ -84,13 +85,13 @@ internal static class AbilityOutline
         foreach (var unit in Game.Instance.State.AllBaseAwakeUnits)
         {
             var part = unit.GetOptional<PartOverwatch>();
-            if (part != null && !part.IsStopped && OverwatchCone.IsOurs(part.Ability))
+            if (OverwatchCone.IsActive(part))
             {
                 keep.Add(unit.UniqueId);
                 if (!LastActiveRefresh.TryGetValue(unit.UniqueId, out var at) || Time.unscaledTime - at >= ActiveRefresh)
                 {
                     LastActiveRefresh[unit.UniqueId] = Time.unscaledTime;
-                    Show(unit, part.OverwatchArea, OverwatchColor);
+                    Show(unit, part.OverwatchArea.ToList(), OverwatchColor);
                 }
             }
             else if (unit == aimer)

@@ -54,17 +54,14 @@ internal static class OverwatchDebuff
     }
 
     public static int PenaltyOf(BaseUnitEntity shooter, PartOverwatch part) =>
-        PenaltyFor(ReachOf(shooter, part), part.Ability.RangeCells);
-
-    public static bool IsActiveCone(PartOverwatch part) =>
-        part != null && !part.IsStopped && OverwatchCone.IsOurs(part.Ability);
+        PenaltyFor(ReachOf(shooter, part), (OverwatchCone.AbilityOf(part) ?? Abilities.RangedAttack(shooter))?.RangeCells ?? 0);
 
     public static BlueprintBuff Blueprint => ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(BuffGuid);
 
     // Overwatch shots queued but not yet rolled, by (shooter, target) UniqueId: one overwatcher can queue shots at
     // two enemies in the same tick before either rolls. An additive hit-chance modifier, unlike Reflex Shot's own
     // multiplicative retained-aim fraction (RTO-T96): the cone's snap-shot penalty isn't a turn-angle effect.
-    // Shot is the ability the shot fires (Abilities_AttackOfOpportunity's per-shot clone), so every round of a burst
+    // Shot is the ability the shot fires (OverwatchCone_ChooseShots.Shot, a clone per shot), so every round of a burst
     // gets the penalty and no other attack by the shooter does; null when unknown, and then the first roll uses it up.
     public static readonly Dictionary<(string Shooter, string Target), (int Modifier, EntityFact Source, float At, AbilityData Shot)> Pending = new();
 }
@@ -87,7 +84,7 @@ internal static class OverwatchDebuff_Tick
                 foreach (var caster in Game.Instance.State.AllBaseAwakeUnits)
                 {
                     var part = caster.GetOptional<PartOverwatch>();
-                    if (!OverwatchDebuff.IsActiveCone(part))
+                    if (!OverwatchCone.IsActive(part))
                         continue;
                     int penalty = OverwatchDebuff.PenaltyOf(caster, part);
                     foreach (var unit in Game.Instance.State.AllBaseAwakeUnits)

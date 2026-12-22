@@ -88,74 +88,6 @@ internal static class Abilities
     }
 }
 
-// A triggered Overwatch shot is an attack of opportunity: taking a shot in the spur of the moment because the
-// chance presented itself, the same as a melee threat's free swing when something leaves its reach (Suppression's
-// real shot already is one, flagged directly in Suppression.cs since it doesn't run through PartOverwatch; Reflex
-// Shot no longer arms a PartOverwatch at all, RTO-T111, so this path is Overwatch-only in practice, though it's
-// still scoped to Abilities.IsOurs for the weapon/ammo/AP-cost checks elsewhere in this file). Flagging it
-// (IsAttackOfOpportunity) lets talents and traits that key off that flag (CheckIfAttackOfOpportunityGetter) apply;
-// and it spends from the same per-round reaction budget those melee threats draw from, so a unit that already
-// reacted its allotment away this round can't also loose an Overwatch volley on top of it (RTO-T94). Runs ahead of
-// OverwatchCone_ChooseShots (default priority) so a spent-out shooter never reaches its bookkeeping at all.
-[HarmonyPatch(typeof(PartOverwatch), nameof(PartOverwatch.TryTriggerAttack))]
-internal static class Abilities_AttackOfOpportunity
-{
-    private static readonly AccessTools.FieldRef<PartOverwatch, AbilityData> TriggerField =
-        AccessTools.FieldRefAccess<PartOverwatch, AbilityData>("m_AbilityOnTrigger");
-
-    [HarmonyPriority(Priority.First)]
-    private static bool Prefix(PartOverwatch __instance, out AbilityData __state)
-    {
-        __state = null;
-        try
-        {
-            // RTO-T177 diagnostic: whether a queued Overwatch shot even reaches TryTriggerAttack at all.
-            if (Abilities.IsOverwatch(__instance.Ability) && __instance.Owner is BaseUnitEntity diagnosedShooter)
-                PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: PartOverwatch.TryTriggerAttack reached for {diagnosedShooter.CharacterName}, CanMakeAttackOfOpportunity={Abilities.CanMakeAttackOfOpportunity(diagnosedShooter)}");
-            if (!Abilities.IsOurs(__instance.Ability) || __instance.Owner is not BaseUnitEntity shooter)
-                return true;
-            if (!Abilities.CanMakeAttackOfOpportunity(shooter))
-            {
-                __instance.Stop();
-                return false;
-            }
-            var trigger = __instance.AbilityOnTrigger;
-            if (trigger != null && !trigger.IsAttackOfOpportunity)
-            {
-                var aoo = trigger.Clone(isPreview: false);
-                aoo.IsAttackOfOpportunity = true;
-                __state = trigger;
-                TriggerField(__instance) = aoo;
-            }
-            return true;
-        }
-        catch (Exception ex)
-        {
-            PFLog.Mods.Exception(ex, "RogueTrader.Overwatch: attack-of-opportunity gate");
-            return true;
-        }
-    }
-
-    // __runOriginal reflects every prefix on this method, OverwatchCone_ChooseShots's own veto (out of shots,
-    // too soon to re-shoot) included, so a shot that never actually queued never spends a reaction either.
-    private static void Postfix(PartOverwatch __instance, AbilityData __state, bool __runOriginal)
-    {
-        try
-        {
-            if (Abilities.IsOverwatch(__instance.Ability))
-                PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: PartOverwatch.TryTriggerAttack finished, __runOriginal={__runOriginal}");
-            if (__state != null)
-                TriggerField(__instance) = __state;
-            if (__runOriginal && Abilities.IsOurs(__instance.Ability) && __instance.Owner is BaseUnitEntity shooter)
-                Abilities.SpentAttackOfOpportunity(shooter);
-        }
-        catch (Exception ex)
-        {
-            PFLog.Mods.Exception(ex, "RogueTrader.Overwatch: attack-of-opportunity gate (restoring trigger)");
-        }
-    }
-}
-
 // A hero's copy has no weapon, so Range: Weapon would resolve to nothing; use the active ranged weapon's range.
 [HarmonyPatch(typeof(RuleCalculateAbilityRange), nameof(RuleCalculateAbilityRange.OnTrigger))]
 internal static class Abilities_RangeFromActiveWeapon
@@ -322,36 +254,8 @@ internal static class Abilities_RequireAmmoToCast
     }
 }
 
-// UseFirstWeaponAbility fires GetFirstWeapon's attack, which is the melee weapon when a sword is in the main hand
-// and a pistol in the off hand. Restart the overwatch on the ranged weapon's attack, before the shot budget is set.
-[HarmonyPatch(typeof(AbilityEffectOverwatch), nameof(AbilityEffectOverwatch.Apply))]
-internal static class Abilities_ShootWithRangedWeapon
-{
-    [HarmonyPriority(Priority.First)]
-    private static void Postfix(AbilityExecutionContext context, TargetWrapper target)
-    {
-        try
-        {
-            // RTO-T177 diagnostic: whether a click on Overwatch even reaches AbilityEffectOverwatch.Apply at all.
-            if (Abilities.IsOverwatch(context?.Ability))
-                PFLog.Mods.Log($"RogueTrader.Overwatch: diagnostic: AbilityEffectOverwatch.Apply reached for {(context.MaybeCaster as BaseUnitEntity)?.CharacterName}");
-            if (!Abilities.IsOurs(context?.Ability) || context.MaybeCaster is not BaseUnitEntity caster)
-                return;
-            var part = caster.GetOptional<PartOverwatch>();
-            var attack = Abilities.RangedAttack(caster);
-            if (part == null || part.IsStopped || attack == null || part.AbilityOnTrigger?.Weapon == attack.Weapon)
-                return;
-            part.Start(context.Ability, attack, target, part.Mode, part.HitsPerTarget);
-        }
-        catch (Exception ex)
-        {
-            PFLog.Mods.Exception(ex, "RogueTrader.Overwatch: choosing the ranged weapon");
-        }
-    }
-}
-
 // RTO-T177 diagnostic (sniper-rifle Overwatch won't activate, RTO-T175): whether a click on Overwatch even
-// reaches UnitUseAbility.OnStart, the command that drives the cast through to AbilityEffectOverwatch.Apply. If
+// reaches UnitUseAbility.OnStart, the command that drives the cast through to OverwatchCone_Start. If
 // this never logs for a sniper-wielding caster, the ability was blocked before the command even started (greyed
 // button / IsAvailable false), not mid-cast.
 [HarmonyPatch(typeof(UnitUseAbility), "OnStart")]

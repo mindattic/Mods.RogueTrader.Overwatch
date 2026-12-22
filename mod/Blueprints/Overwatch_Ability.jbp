@@ -42,23 +42,18 @@
         "m_BuffToCaster": null
       },
       {
-        "$type": "0966a95df3bfa574e855a652cc54afa2, AbilityEffectOverwatch",
-        "name": "$AbilityEffectOverwatch$292cd65cc4734e488a9015fed950dc24",
+        "$type": "66e032e5cf38801428940a1a0d14b946, AbilityEffectRunAction",
+        "name": "$AbilityEffectRunAction$292cd65cc4734e488a9015fed950dc24",
         "m_Flags": 0,
         "PrototypeLink": {
           "guid": "",
           "name": ""
         },
         "m_Overrides": [],
-        "Mode": "MultipleTargetOverwatch",
-        "HitsPerTarget": "HitManyTimes",
-        "m_AbilityOnTrigger": null,
-        "UseFirstWeaponAbility": true,
-        "ApplyingBuffs": [
-          "!bp_e5ce47452a6d47d78e88178f4ee7bba5"
-        ],
-        "MultipleIfHasFact": false,
-        "m_MultipleFact": null
+        "SavingThrowType": "Unknown",
+        "Actions": {
+          "Actions": []
+        }
       },
       {
         "$type": "e6da52cf4bc945a1b3276a25991d7a68, WarhammerAbilityAttackDelivery",
@@ -96,6 +91,17 @@
         "m_DisableOverpenetration": false,
         "m_AutoHit": false,
         "m_IsLosDefinedByPattern": false
+      },
+      {
+        "$type": "a722781a5eab77d4481ab44bd7f21244, AbilityAoEPatternFromAreaEffect",
+        "name": "$AbilityAoEPatternFromAreaEffect$7e0a4c1b95d24f3c8b6fd2a1903c5e47",
+        "m_Flags": 0,
+        "PrototypeLink": {
+          "guid": "",
+          "name": ""
+        },
+        "m_Overrides": [],
+        "m_AreaEffect": "!bp_c4d1f0a27b0e4c5f9a3e6d18b2f7509c"
       }
     ],
     "Comment": "Overwatch: a cone sized by the cursor distance (C#: OverwatchCone). One shot per AP left at cast, spread across enemies; re-shoots one only after it moves 2+ cells.",

@@ -4,7 +4,6 @@ using HarmonyLib;
 using Kingmaker;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.RuleSystem.Rules.Damage;
-using Kingmaker.UnitLogic.Parts;
 
 namespace RogueTraderOverwatch;
 
@@ -22,9 +21,7 @@ internal static class DamageInterrupt
             if (__instance.IsFake || __instance.Result <= 0 || __instance.Target is not BaseUnitEntity victim)
                 return;
 
-            var part = victim.GetOptional<PartOverwatch>();
-            if (part != null && !part.IsStopped && OverwatchCone.IsOurs(part.Ability))
-                part.Stop();
+            OverwatchCone.Stop(victim);
 
             foreach (var unit in Game.Instance.State.AllBaseAwakeUnits)
                 foreach (var buff in unit.Buffs.Enumerable.ToList())
